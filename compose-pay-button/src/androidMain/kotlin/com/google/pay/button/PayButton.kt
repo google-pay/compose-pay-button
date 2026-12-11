@@ -16,7 +16,6 @@
 
 package com.google.pay.button
 
-import android.view.ViewGroup
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -74,10 +73,6 @@ actual fun PayButton(
             modifier = modifier.defaultMinSize(minHeight = 48.dp),
             factory = { context ->
                 GmsPayButton(context).apply {
-                    layoutParams = ViewGroup.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT,
-                        ViewGroup.LayoutParams.MATCH_PARENT
-                    )
                     kotlin.runCatching {
                         this.initialize(
                             ButtonOptions.newBuilder()
