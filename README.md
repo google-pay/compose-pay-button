@@ -87,6 +87,23 @@ class MainActivity : ComponentActivity() {
 }
 ```
 
+## Usage in lazy lists
+
+When placing `PayButton` inside a `LazyColumn` or `LazyRow` alongside other item types, assign a distinct `contentType` to the `PayButton` item so Compose keeps the underlying Android View in its own reuse pool instead of discarding and re-initializing it while scrolling:
+
+```kotlin
+LazyColumn {
+    item(key = "google_pay", contentType = "google_pay") {
+        PayButton(
+            onClick = onClick,
+            allowedPaymentMethods = allowedPaymentMethods,
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
+    // other items...
+}
+```
+
 ## Error handling and Fallback UI
 
 The `PayButton` composable wraps the underlying `PayButton` Android View, which may encounter errors during initialization. To handle these situations, the `PayButton` composable provides:

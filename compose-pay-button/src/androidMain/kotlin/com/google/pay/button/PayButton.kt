@@ -30,9 +30,48 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.google.android.gms.wallet.button.ButtonConstants
 import com.google.android.gms.wallet.button.ButtonOptions
 import com.google.android.gms.wallet.button.PayButton as GmsPayButton
+import java.util.WeakHashMap
 
 private const val FULL_ALPHA = 1f
 private const val HALF_ALPHA = 0.5f
+
+private data class PayButtonConfig(
+    val theme: ButtonTheme,
+    val type: ButtonType,
+    val radiusPixelValue: Int,
+    val allowedPaymentMethods: String,
+)
+
+// Tracks the last successfully initialized configuration per GmsPayButton instance so recycled
+// views skip redundant initialize() calls when their options have not changed.
+// Accessed only on the Android UI thread from AndroidView callbacks.
+private val initializedConfigs = WeakHashMap<GmsPayButton, PayButtonConfig>()
+
+private fun GmsPayButton.initializeIfNeeded(
+    config: PayButtonConfig,
+    onError: (Throwable) -> Unit,
+    onFailure: () -> Unit,
+) {
+    if (initializedConfigs[this] == config) {
+        return
+    }
+    kotlin.runCatching {
+        this.initialize(
+            ButtonOptions.newBuilder()
+                .setButtonTheme(config.theme.toAndroidValue())
+                .setButtonType(config.type.toAndroidValue())
+                .setCornerRadius(config.radiusPixelValue)
+                .setAllowedPaymentMethods(config.allowedPaymentMethods)
+                .build()
+        )
+    }.onSuccess {
+        initializedConfigs[this] = config
+    }.onFailure {
+        initializedConfigs.remove(this)
+        onError(it)
+        onFailure()
+    }
+}
 
 private fun ButtonTheme.toAndroidValue(): Int = when (this) {
     ButtonTheme.Dark -> ButtonConstants.ButtonTheme.DARK
@@ -64,31 +103,44 @@ actual fun PayButton(
     onError: (Throwable) -> Unit,
     fallbackUi: @Composable (() -> Unit)?,
 ) {
-    var showFallback by remember { mutableStateOf(false) }
-
     val radiusPixelValue = with(LocalDensity.current) { radius.toPx().toInt() }
+    val config = remember(theme, type, radiusPixelValue, allowedPaymentMethods) {
+        PayButtonConfig(
+            theme = theme,
+            type = type,
+            radiusPixelValue = radiusPixelValue,
+            allowedPaymentMethods = allowedPaymentMethods,
+        )
+    }
+    var showFallback by remember(config) { mutableStateOf(false) }
 
     if (!showFallback) {
         AndroidView(
             modifier = modifier.defaultMinSize(minHeight = 48.dp),
             factory = { context ->
                 GmsPayButton(context).apply {
-                    kotlin.runCatching {
-                        this.initialize(
-                            ButtonOptions.newBuilder()
-                                .setButtonTheme(theme.toAndroidValue())
-                                .setButtonType(type.toAndroidValue())
-                                .setCornerRadius(radiusPixelValue)
-                                .setAllowedPaymentMethods(allowedPaymentMethods)
-                                .build()
-                        )
-                    }.onFailure {
-                        onError(it)
-                        showFallback = true
-                    }
+                    initializeIfNeeded(
+                        config = config,
+                        onError = onError,
+                        onFailure = { showFallback = true },
+                    )
                 }
             },
+            onReset = { button ->
+                button.setOnClickListener(null)
+            },
+            onRelease = { button ->
+                button.setOnClickListener(null)
+                initializedConfigs.remove(button)
+            },
             update = { button ->
+                if (!showFallback) {
+                    button.initializeIfNeeded(
+                        config = config,
+                        onError = onError,
+                        onFailure = { showFallback = true },
+                    )
+                }
                 if (!showFallback) {
                     button.apply {
                         alpha = if (enabled) FULL_ALPHA else HALF_ALPHA
