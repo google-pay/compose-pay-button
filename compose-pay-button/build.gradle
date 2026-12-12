@@ -16,7 +16,7 @@
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
-    alias(libs.plugins.androidLibrary)
+    alias(libs.plugins.androidKotlinMultiplatformLibrary)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.compose.multiplatform)
 }
@@ -29,49 +29,14 @@ ext {
 
 apply from: "${rootProject.projectDir}/scripts/publish-module.gradle"
 
-android {
-    namespace 'com.google.pay.button'
-    description 'Google Pay Button for Jetpack Compose'
-    compileSdkVersion 37
-
-    defaultConfig {
-        minSdk 21
-
-        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
-    }
-
-    buildTypes {
-        release {
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-        }
-    }
-
-    compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
-    }
-
-    buildFeatures {
-        compose true
-    }
-
-    publishing {
-        singleVariant("release") {
-            withSourcesJar()
-            //withJavadocJar()
-        }
-    }
-    lint {
-        targetSdk 37
-    }
-    testOptions {
-        targetSdk 37
-    }
-}
 kotlin {
-    androidTarget {
-        publishLibraryVariants("release")
+    android {
+        namespace = 'com.google.pay.button'
+        compileSdk = 37
+        minSdk = 21
+        compilerOptions {
+            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11)
+        }
     }
     js(IR) {
         browser()

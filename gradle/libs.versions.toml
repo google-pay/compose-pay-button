@@ -1,4 +1,5 @@
 [versions]
+agp = "9.5.3"
 kotlin = "2.5.0"
 
 [libraries]
@@ -14,9 +15,8 @@ sample-compose-activity = "androidx.activity:activity-compose:1.13.0"
 
 [plugins]
 nexusPublishingPlugin = "io.github.gradle-nexus.publish-plugin:2.0.0"
-androidApplication = "com.android.application:9.5.3"
-androidLibrary = "com.android.library:9.5.3"
-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+androidApplication = { id = "com.android.application", version.ref = "agp" }
+androidKotlinMultiplatformLibrary = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 compose-multiplatform = { id = "org.jetbrains.compose", version = "1.12.2" }
