@@ -6,7 +6,7 @@ kotlin = "2.5.0"
 # Library
 compose-ui = "androidx.compose.ui:ui:1.11.4"
 compose-material = "androidx.compose.material:material:1.11.4"
-androidx-core = "androidx.core:core-ktx:1.19.1"
+androidx-core = "androidx.core:core-ktx:1.20.0"
 playServices-wallet = "com.google.android.gms:play-services-wallet:20.0.0"
 
 # Sample/App
